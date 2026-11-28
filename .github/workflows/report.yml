@@ -9,16 +9,20 @@ on:
 jobs:
   report:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     
     steps:
       - name: 📥 Checkout código
         uses: actions/checkout@v4
       
       - name: 📊 Descargar artefactos de pruebas
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           path: artifacts
-        continue-on-error: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
       
       - name: 📈 Generar reporte de pruebas
         run: |

@@ -58,7 +58,7 @@ jobs:
       
       - name: 📤 Cargar reporte de pruebas
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: test-report-java${{ matrix.java-version }}
           path: build/reports/tests/test/
@@ -66,7 +66,7 @@ jobs:
       
       - name: 📋 Cargar logs de construcción
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: build-logs-java${{ matrix.java-version }}
           path: build/
