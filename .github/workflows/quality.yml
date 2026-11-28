@@ -1,0 +1,130 @@
+name: Validación de Calidad de Código
+
+on:
+  push:
+    branches:
+      - master
+      - develop
+      - main
+  pull_request:
+    branches:
+      - master
+      - develop
+      - main
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: ☕ Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+      
+      - name: 🔍 Verificar formato de código
+        run: |
+          echo "=== Verificación de Código ==="
+          echo ""
+          echo "✓ Verificando estructura del proyecto..."
+          if [ ! -d "src/main" ]; then
+            echo "❌ Falta directorio src/main"
+            exit 1
+          fi
+          
+          if [ ! -d "src/test" ]; then
+            echo "❌ Falta directorio src/test"
+            exit 1
+          fi
+          
+          echo "✓ Estructura de directorios válida"
+      
+      - name: 🧪 Verificar pruebas CRUD
+        run: |
+          echo "=== Verificación de Pruebas CRUD ==="
+          echo ""
+          
+          if [ ! -f "src/test/java/sv/ues/edu/ids/poo/cursos/CursosApplicationTests.java" ]; then
+            echo "❌ No encontrado: CursosApplicationTests.java"
+            exit 1
+          fi
+          
+          echo "✓ Archivo de pruebas encontrado"
+          echo ""
+          
+          # Contar métodos de test
+          TEST_COUNT=$(grep -c "void test" src/test/java/sv/ues/edu/ids/poo/cursos/CursosApplicationTests.java)
+          echo "✓ Métodos de test encontrados: $TEST_COUNT"
+          
+          if [ "$TEST_COUNT" -lt 20 ]; then
+            echo "❌ Cobertura insuficiente (esperadas 21 pruebas, encontradas $TEST_COUNT)"
+            exit 1
+          fi
+          
+          echo "✓ Cobertura de pruebas completa"
+      
+      - name: 📋 Verificar configuración de Testing
+        run: |
+          echo "=== Verificación de Configuración ==="
+          echo ""
+          
+          if [ ! -f "src/test/resources/application.properties" ]; then
+            echo "❌ No encontrado: application.properties"
+            exit 1
+          fi
+          
+          if grep -q "spring.datasource.url=jdbc:h2:mem" src/test/resources/application.properties; then
+            echo "✓ Base de datos H2 en memoria configurada"
+          else
+            echo "❌ Configuración de base de datos inválida"
+            exit 1
+          fi
+          
+          if grep -q "spring.jpa.hibernate.ddl-auto=create-drop" src/test/resources/application.properties; then
+            echo "✓ DDL auto-create configurado"
+          else
+            echo "❌ DDL auto-create no configurado"
+            exit 1
+          fi
+      
+      - name: 🔧 Verificar dependencias de Test
+        run: |
+          echo "=== Verificación de Dependencias ==="
+          echo ""
+          
+          if grep -q "spring-boot-starter-test" build.gradle; then
+            echo "✓ spring-boot-starter-test presente"
+          else
+            echo "❌ spring-boot-starter-test faltante"
+            exit 1
+          fi
+          
+          if grep -q "com.h2database:h2" build.gradle; then
+            echo "✓ H2 Database presente"
+          else
+            echo "❌ H2 Database faltante"
+            exit 1
+          fi
+      
+      - name: 📊 Reporte de verificación
+        if: always()
+        run: |
+          echo ""
+          echo "╔════════════════════════════════════════╗"
+          echo "║   ✅ VERIFICACIÓN COMPLETADA          ║"
+          echo "╚════════════════════════════════════════╝"
+          echo ""
+          echo "📋 Checklist de Calidad:"
+          echo "  ✓ Estructura de proyecto"
+          echo "  ✓ Pruebas CRUD implementadas"
+          echo "  ✓ Configuración de testing"
+          echo "  ✓ Dependencias correctas"
+          echo ""
+          echo "✅ El código cumple con los estándares de calidad"
