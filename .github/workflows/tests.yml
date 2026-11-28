@@ -16,14 +16,14 @@ jobs:
     
     strategy:
       matrix:
-        java-version: ['21']
+        java-version: ['25']
     
     steps:
       - name: 📥 Checkout código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       
       - name: ☕ Configurar Java ${{ matrix.java-version }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: ${{ matrix.java-version }}
           distribution: 'temurin'
@@ -58,7 +58,7 @@ jobs:
       
       - name: 📤 Cargar reporte de pruebas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-report-java${{ matrix.java-version }}
           path: build/reports/tests/test/
@@ -66,7 +66,7 @@ jobs:
       
       - name: 📋 Cargar logs de construcción
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: build-logs-java${{ matrix.java-version }}
           path: build/
@@ -107,12 +107,12 @@ jobs:
     
     steps:
       - name: 📥 Checkout código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       
       - name: ☕ Configurar Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
           cache: gradle
       

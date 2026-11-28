@@ -29,6 +29,22 @@ Revisar base de datos en terminal:
 docker exec -it mysql_db_dev mysql -u root -p
 ```
 
+## Pruebas e integracion continua
+
+Con Java 25 instalado, ejecutar:
+
+```bash
+./gradlew test
+```
+
+Las pruebas usan H2 en memoria, sin requerir MySQL. La clase de prueba declara
+explicitamente `CursosApplication` como configuracion de Spring Boot.
+
+GitHub Actions ejecuta los tests en push y pull requests a `master` y
+`desarrollo`, con Java 25. Los workflows usan acciones compatibles con Node.js 24:
+`checkout@v5`, `setup-java@v5`, `upload-artifact@v6`,
+`download-artifact@v7` y `github-script@v8`.
+
 ## Diagramas:
 
 ### Entidad-Relacion
